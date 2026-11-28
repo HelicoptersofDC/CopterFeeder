@@ -107,6 +107,10 @@ cd CopterFeeder
 ```shell
 cp .env.example .env
 nano .env
+
+For **`make bake`** (multi-arch push), set **`FCS_IMAGE_REGISTRY`** (registry host:port) and
+optional **`FCS_IMAGE_REPO`** in `.env`. Compose defaults to `registry:5000` / `fcs/fcs` when
+unset. The image **version** in `docker-compose-buildx.yml` is still updated by commitizen on bump.
 ```
 
 📝 Fill in the API key and feeder name values provided by the dev team
@@ -204,7 +208,7 @@ The project includes a Makefile for common tasks. Run `make` with no arguments t
 |                         |      ([Installation](#option-2-manual-setup-with-adsbim-and-ubuntu))      |
 | `make setup-buildx`     | Set up the buildx multi-arch builder (see `buildx/` scripts)              |
 | `make setup-commitizen` | Install commitizen and set up pre-commit hooks (idempotent)               |
-| `make bake`             | Build and push multi-arch images (arm64, amd64) via buildx                |
+| `make bake`             | Build and push multi-arch images (arm64, amd64); registry from `.env`    |
 | `make black`            | Run the Black code formatter on the project                               |
 | `make pre-commit`       | Run pre-commit hooks on all files                                         |
 | `make bump`             | Bump version with commitizen (updates version files and CHANGELOG)        |
