@@ -1,3 +1,14 @@
+## Unreleased
+
+### Fix
+
+- `docker-compose-buildx.yml`: use `.env` vars for registry push target (`FCS_IMAGE_REGISTRY`,
+  `FCS_IMAGE_REPO`); add explicit `build.context`; fix invalid registry reference that broke `make bake`.
+
+### Docs
+
+- Document bake registry env vars in README, `.env.example`, and AGENTS.md.
+
 ## 26.3.1 (2026-02-08)
 
 ### Docs

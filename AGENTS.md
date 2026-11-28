@@ -80,7 +80,7 @@ Run **`make help`** for the full list.
 ## Docker and Kubernetes
 
 - **Local run:** `make build` then `make up` (or `make up` alone; it builds when needed).
-- **Multi-arch:** Use `make setup-buildx` once, then `make bake` to build and push for linux/arm64 and linux/amd64.
+- **Multi-arch:** Use `make setup-buildx` once, then `make bake` to build and push for linux/arm64 and linux/amd64. Set **`FCS_IMAGE_REGISTRY`** / optional **`FCS_IMAGE_REPO`** in `.env` (see `.env.example`); compose defaults are generic (`registry:5000`). Image tag version in `docker-compose-buildx.yml` is still managed by commitizen.
 - **Kubernetes:** Use manifests in `kube/dev/` or `kube/prod/`; image is typically from the same registry as in `docker-compose-buildx.yml`.
 
 ## Conventions for agents
