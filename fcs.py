@@ -78,6 +78,23 @@ MONGO_CONN_LOG_INTERVAL_SECS = DEFAULT_MONGO_CONN_LOG_INTERVAL_SECS
 MONGO_CONN_TRACKING_ACTIVE = False
 _mongo_conn_log_next_ts = 0.0
 
+# Helicopters fly well below this. Positions above it are almost always
+# fixed-wing aircraft whose ICAO hex is mapped to a helicopter type ("t")
+# in the readsb aircraft database.
+ALTITUDE_CEILING_FT = 15000
+# Consecutive readings above the ceiling needed before a hex is flagged, so a
+# single bogus altitude doesn't hide a real helicopter.
+HIGH_ALTITUDE_READINGS_TO_FLAG = 2
+# How long a hex stays flagged after its last position above the ceiling.
+HIGH_ALTITUDE_FLAG_SECS = 60 * 60
+# Tiltrotors legitimately cruise above the ceiling, so they are never flagged.
+TILTROTOR_TYPES = {"V22", "B609", "V280"}
+
+# icao_hex -> number of consecutive readings above the ceiling
+_high_altitude_streaks: dict[str, int] = {}
+# icao_hex -> aircraft.json timestamp of its last position above the ceiling
+_high_altitude_hexes: dict[str, float] = {}
+
 
 class MongoConnectionTracker:
     """Track current and lifetime MongoClient connection counts."""
@@ -669,6 +686,53 @@ def clean_source(source) -> str:
         return "unkn"
 
 
+def is_high_altitude_flagged(
+    icao_hex: str, aircraft_type: str | None, alt_baro: float | None, now_ts: float
+) -> bool:
+    """
+    Return True if this position should be skipped as a likely fixed-wing.
+
+    Any position with a barometric altitude above ALTITUDE_CEILING_FT is
+    skipped. After HIGH_ALTITUDE_READINGS_TO_FLAG such readings in a row,
+    the hex is flagged and all its positions are skipped until
+    HIGH_ALTITUDE_FLAG_SECS after its last high reading, which drops its
+    descent too. A missing altitude doesn't break a streak; a low one does.
+    """
+    if aircraft_type in TILTROTOR_TYPES:
+        return False
+
+    if alt_baro is not None and alt_baro > ALTITUDE_CEILING_FT:
+        streak = _high_altitude_streaks.get(icao_hex, 0) + 1
+        _high_altitude_streaks[icao_hex] = streak
+        if streak >= HIGH_ALTITUDE_READINGS_TO_FLAG:
+            if icao_hex not in _high_altitude_hexes:
+                logger.info(
+                    "Aircraft: %s type %s at %.0f ft is above the %d ft ceiling - "
+                    "skipping it until %d seconds after its last high reading "
+                    "(likely fixed-wing)",
+                    icao_hex,
+                    aircraft_type,
+                    alt_baro,
+                    ALTITUDE_CEILING_FT,
+                    HIGH_ALTITUDE_FLAG_SECS,
+                )
+            _high_altitude_hexes[icao_hex] = now_ts
+        return True
+
+    if alt_baro is not None:
+        _high_altitude_streaks.pop(icao_hex, None)
+
+    flagged_at = _high_altitude_hexes.get(icao_hex)
+    if flagged_at is None:
+        return False
+
+    if now_ts - flagged_at > HIGH_ALTITUDE_FLAG_SECS:
+        del _high_altitude_hexes[icao_hex]
+        return False
+
+    return True
+
+
 def _record_otel_update_duration(func):
     """Decorator to record fcs_update_helidb duration to OTel histogram."""
 
@@ -1082,6 +1146,10 @@ def fcs_update_helidb(interval):
         except BaseException:
             alt_baro = None
 
+        if is_high_altitude_flagged(icao_hex, plane.get("t"), alt_baro, dt_stamp):
+            logger.debug("Skipping %s: flagged as high-altitude", icao_hex)
+            continue
+
         try:
             alt_geom = max(0.0, float(plane["alt_geom"]))
             # FR altitude
@@ -1196,6 +1264,8 @@ def fcs_update_helidb(interval):
                     "source": source,
                     "dbFlags": dbFlags,
                     "ownOp": ownOp,
+                    # ADS-B emitter category broadcast by the aircraft (A7 = rotorcraft)
+                    "category": plane.get("category"),
                     # readableTime - string representation of Datetime in EST timezone
                     "readableTime": f"{est_time.strftime('%Y-%m-%d %H:%M:%S')} ({est_time.strftime('%I:%M:%S %p')})",
                 },
