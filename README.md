@@ -9,6 +9,7 @@
     - [Option 2: Manual Setup with ADSB.im and Ubuntu](#option-2-manual-setup-with-adsbim-and-ubuntu)
   - [Configuration and Running](#configuration-and-running)
   - [Updating Copterfeeder](#updating-copterfeeder)
+- [Rotorcraft Filtering](#rotorcraft-filtering)
 - [Logging](#logging)
 - [Makefile](#makefile)
 - [Legacy Read Me](#legacy-read-me)
@@ -152,6 +153,14 @@ docker compose down
 make build
 docker compose up -d
 ```
+
+## Rotorcraft Filtering
+
+An aircraft is reported when its ICAO type (`t` in `aircraft.json`) is in `icao_heli_types.py`.
+
+That type comes from the readsb aircraft database, which occasionally maps a fixed-wing aircraft's hex to a helicopter type. To drop those, any position with a barometric altitude above **15,000 ft** is skipped. After two such readings in a row, all of that aircraft's positions are skipped until an hour after its last high reading, so its descent is dropped too. Positions from its climb, before it first passes 15,000 ft, are still reported. Tiltrotors (`V22`, `B609`, `V280`) are exempt. The values are constants near the top of `fcs.py`.
+
+Each reported position also stores the aircraft's broadcast ADS-B emitter category (`category`, A7 = rotorcraft) for later analysis.
 
 ## Logging
 
