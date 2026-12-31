@@ -10,6 +10,8 @@ This file helps AI coding agents and other tooling work effectively in the Copte
 - Identifies helicopters using Bills operators data and ICAO types
 - Reports rotorcraft to a MongoDB-backed API (CopterSpotter)
 
+The repository lives at [HelicoptersofDC/CopterFeeder](https://github.com/HelicoptersofDC/CopterFeeder) (moved from LoganSound).
+
 Typical deployment: Raspberry Pi or Ubuntu host with an SDR, often via [ADSB.im](https://adsb.im) images or Docker.
 
 ## Key files and directories
