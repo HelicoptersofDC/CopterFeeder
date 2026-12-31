@@ -35,6 +35,24 @@ A 61-second lap sampled every 15 seconds yields about four points per orbit (~90
 Sampled every 5 seconds it yields about twelve points (~30° apart). Sampled every 2
 seconds it yields about thirty points (~12° apart).
 
+### 1.1 Altitude and single-feeder coverage
+
+Altitude and feeder coverage also set how complete a stored track is. ADS-B reception is
+line-of-sight, so a lower helicopter has a shorter radio horizon and is often heard by
+only one nearby feeder. A higher cruise may be seen by several feeders at once; those
+overlapping reports fill holes when one station misses a cycle.
+
+When only one feeder sees the aircraft, that feeder’s report cadence **is** the network
+cadence. A 15-second poll, a `seen_pos` skip, or a brief fade at that one station becomes
+a gap in CopterSpotter and in circular-bot, with no second feeder to fill it. Low
+helicopters therefore need the faster report path both because they maneuver more and
+because they are the tracks most likely to depend on a single feeder.
+
+Faster reporting cannot invent coverage the receiver never had. If the only feeder that
+hears a low helicopter loses it for 20–30 seconds, the stored track still has a hole.
+The 5-second path reduces gaps caused by sampling; it does not replace a second feeder
+or a better antenna view.
+
 ---
 
 ## 2. What `fcs.py` does now
@@ -152,11 +170,14 @@ the orbit case:
 
 Issue #59 names (1) and (2). (3) and (4) catch maneuvers that heading alone misses.
 
-**Altitude caveat:** many DC helicopters cruise below 1,500 ft. A blanket low-altitude
-rule can put ordinary transits on the 5 s path and triple writes for those aircraft.
-Prefer: low **and** (turning, slowing, climbing, or descending). If product wants every
-low helicopter at 5 s, keep that as an explicit config switch and measure Atlas volume
-for a day before leaving it on.
+**Altitude and coverage:** treat low altitude as both a maneuver cue and a coverage
+risk. A helicopter under about 1,500 ft may appear in only one feeder’s `aircraft.json`.
+Issue #59 therefore keeps every low helicopter on the 5 s path, including a steady
+heading: that sole feeder’s cadence is the stored track. Many DC helicopters cruise
+below 1,500 ft, so this rule can triple writes for those aircraft. Measure Atlas volume
+for a day after rollout. A tighter option is low **and** (turning, slowing, climbing,
+descending, or currently seen by only this feeder), if product later wants to spare
+low transits that several feeders already cover.
 
 ### 4.2 Straight and level stays at 15 seconds
 
@@ -165,8 +186,8 @@ Treat a helicopter as cruise only when **all** of these hold:
 - Track change under about 8–10° over the history window.
 - `|baro_rate|` under about 300–500 ft/min, when present.
 - Groundspeed steady and above the hover threshold.
-- Altitude at or above the low-altitude threshold, unless the low-and-maneuvering rule
-  above is in force.
+- Altitude at or above the low-altitude threshold. Low helicopters stay on the fast
+  path because they may be in single-feeder coverage.
 
 ### 4.3 Report gate
 
@@ -260,6 +281,9 @@ Out of scope for the first implementation: circular-bot’s position-based turn 
   not overlap itself.
 - After deploy, compare Atlas insert counts for one feeder before and after, split by
   cruise vs fast writes.
+- Replay or observe a low helicopter seen by only one feeder and confirm the stored
+  track uses the fast interval, so a single-feeder fade is not stretched by the 15 s
+  cruise gate.
 
 ---
 
@@ -278,6 +302,7 @@ Out of scope for the first implementation: circular-bot’s position-based turn 
 | Date | Change |
 | ---- | ------ |
 | 2026-12-31 | Planning doc for #59: faster poll, adaptive 15 s / 5 s reporting, answers on loop design and Mongo write limits. |
+| 2026-12-31 | Note that low altitude and single-feeder coverage cause reporting gaps when only one station hears the helicopter. |
 
 _Add rows when the implementation PR lands._
 
