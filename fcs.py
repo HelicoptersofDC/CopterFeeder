@@ -78,6 +78,12 @@ MONGO_CONN_LOG_INTERVAL_SECS = DEFAULT_MONGO_CONN_LOG_INTERVAL_SECS
 MONGO_CONN_TRACKING_ACTIVE = False
 _mongo_conn_log_next_ts = 0.0
 
+# Positions above this are almost always fixed-wing aircraft that the readsb
+# aircraft database lists with a helicopter type ("t").
+ALTITUDE_CEILING_FT = 15000
+# Tiltrotors do cruise above the ceiling, so it doesn't apply to them.
+TILTROTOR_TYPES = {"V22", "B609", "V280"}
+
 
 class MongoConnectionTracker:
     """Track current and lifetime MongoClient connection counts."""
@@ -1081,6 +1087,16 @@ def fcs_update_helidb(interval):
 
         except BaseException:
             alt_baro = None
+
+        if (
+            alt_baro is not None
+            and alt_baro > ALTITUDE_CEILING_FT
+            and plane["t"] not in TILTROTOR_TYPES
+        ):
+            logger.debug(
+                "Skipping %s: %.0f ft is too high for a helicopter", icao_hex, alt_baro
+            )
+            continue
 
         try:
             alt_geom = max(0.0, float(plane["alt_geom"]))
