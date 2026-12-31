@@ -6,6 +6,7 @@ they capture decisions and open work to pick up in a later session.
 | Document | Summary |
 | -------- | ------- |
 | [FCS-HELI-AUDIO-AND-API-ROADMAP-20261023.md](./FCS-HELI-AUDIO-AND-API-ROADMAP-20261023.md) | FCS review, **FastAPI fcs-api**, heli-audio fusion, **[BirdNET-Analyzer](https://github.com/birdnet-team/BirdNET-Analyzer)** rotor model training, DC/NCR helicopter inventory |
+| [FCS-ADAPTIVE-REPORT-INTERVAL-20261231.md](./FCS-ADAPTIVE-REPORT-INTERVAL-20261231.md) | Issue [#59](https://github.com/HelicoptersofDC/CopterFeeder/issues/59): poll `aircraft.json` faster and report low or turning helicopters more often than every 15 s |
 
 When implementing items from these docs, update `CHANGELOG.md` and link the PR from the
 planning doc’s “Implementation log” section.
