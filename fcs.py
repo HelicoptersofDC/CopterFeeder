@@ -81,8 +81,15 @@ _mongo_conn_log_next_ts = 0.0
 # Positions above this are almost always fixed-wing aircraft that the readsb
 # aircraft database lists with a helicopter type ("t").
 ALTITUDE_CEILING_FT = 15000
-# Tiltrotors do cruise above the ceiling, so it doesn't apply to them.
-TILTROTOR_TYPES = {"V22", "B609", "V280"}
+# Groundspeed above this is likewise treated as likely fixed-wing. The feed
+# stores gs, not indicated airspeed, so this is not a type Vne check.
+GROUNDSPEED_CAP_KT = 220
+# Tiltrotors do cruise above the ceiling and faster than conventional
+# helicopters, so neither filter applies to them. JAS4 is the Joby tiltrotor.
+TILTROTOR_TYPES = {"V22", "B609", "V280", "JAS4"}
+# Compound types can exceed conventional helicopter speeds.
+COMPOUND_TYPES = {"X2", "X3", "S97", "SB1", "X49"}
+SPEED_FILTER_EXCEPTIONS = TILTROTOR_TYPES | COMPOUND_TYPES
 
 
 class MongoConnectionTracker:
@@ -1141,6 +1148,18 @@ def fcs_update_helidb(interval):
 
         except BaseException:
             groundspeed = None
+
+        if (
+            groundspeed is not None
+            and groundspeed > GROUNDSPEED_CAP_KT
+            and plane["t"] not in SPEED_FILTER_EXCEPTIONS
+        ):
+            logger.debug(
+                "Skipping %s: %.1f kt is too fast for a helicopter",
+                icao_hex,
+                groundspeed,
+            )
+            continue
 
         try:
             rssi = float(plane["rssi"])

@@ -2,6 +2,9 @@
 
 ### Fix
 
+- Skip likely fixed-wing reports above 15,000 ft, except tiltrotors, and skip
+  groundspeed above 220 kt except tiltrotors and compound types
+  ([#64](https://github.com/HelicoptersofDC/CopterFeeder/issues/64)).
 - `docker-compose-buildx.yml`: use `.env` vars for registry push target (`FCS_IMAGE_REGISTRY`,
   `FCS_IMAGE_REPO`); add explicit `build.context`; fix invalid registry reference that broke `make bake`.
 

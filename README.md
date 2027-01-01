@@ -158,7 +158,9 @@ docker compose up -d
 
 An aircraft is reported when its ICAO type (`t` in `aircraft.json`) is in `icao_heli_types.py`.
 
-That type comes from the readsb aircraft database, which occasionally maps a fixed-wing aircraft's hex to a helicopter type. To drop those, any position with a barometric altitude above **15,000 ft** is skipped. Positions below that, such as during takeoff and landing, are still reported. Tiltrotors (`V22`, `B609`, `V280`) are exempt because they do fly that high.
+That type comes from the readsb aircraft database, which occasionally maps a fixed-wing aircraft's hex to a helicopter type. To drop those, any position with a barometric altitude above **15,000 ft** is skipped. Positions below that, such as during takeoff and landing, are still reported. Tiltrotors (`V22`, `B609`, `V280`, `JAS4`) are exempt because they do fly that high.
+
+A second check skips positions faster than **220 kt** groundspeed. The feed stores groundspeed, not indicated airspeed, so this is a screening cap rather than a type `Vne` limit. Missing groundspeed is kept. Tiltrotors and compound types (`X2`, `X3`, `S97`, `SB1`, `X49`) are exempt from the speed cap.
 
 ## Logging
 
