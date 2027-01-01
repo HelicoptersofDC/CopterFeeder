@@ -98,7 +98,7 @@ curl https://raw.githubusercontent.com/dirkhh/adsb-feeder-image/main/src/tools/a
 1. Clone the repository:
 
 ```shell
-git clone https://github.com/LoganSound/CopterFeeder.git
+git clone https://github.com/HelicoptersofDC/CopterFeeder.git
 cd CopterFeeder
 ```
 
@@ -249,7 +249,7 @@ Get the CopterFeeder script using git:
 
 ```Shell
 sudo apt-get install git
-git clone https://github.com/LoganSound/CopterFeeder.git
+git clone https://github.com/HelicoptersofDC/CopterFeeder.git
 ```
 
 move into the project folder:
@@ -452,7 +452,7 @@ sudo apt install docker.io docker-compose
 There may be other setup steps required - such as adding yourself to the docker group to give yourself priveledges to run docker without needed root access. Again, out of scope for this readme.md file. Depending on which version of docker you have installed, it may already include "compose" -- as such, you may not need to install docker-compose. If this is the case, just use "docker compose" instead of "docker-compose"
 
 ```Shell
-git clone https://github.com/LoganSound/CopterFeeder.git
+git clone https://github.com/HelicoptersofDC/CopterFeeder.git
 cd CopterFeeder
 ```
 

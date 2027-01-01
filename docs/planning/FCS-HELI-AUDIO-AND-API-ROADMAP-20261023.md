@@ -1,7 +1,7 @@
 # FCS roadmap: review, brauhaus integration, heli-audio, and query API
 
 **Status:** Planning (2026-10-23) — return to implementation later.  
-**Repo:** LoganSound/CopterFeeder (`fcs.py`, v26.3.1, `CODE_DATE` 20260208).  
+**Repo:** HelicoptersofDC/CopterFeeder (`fcs.py`, v26.3.1, `CODE_DATE` 20260208).  
 **Related brauhaus infra:** picm3 adsb.im feeder, stage2 VM (`192.168.64.147`), nobel vhost
 `adsb.brauhausdc.org` → `/data/aircraft.json`, Mongo Atlas `HelicoptersofDC-2023` (`ADSB`,
 `ADSB-mil`).
@@ -367,11 +367,11 @@ geospatial index on `geometry` if not already present.
 | Date | Change |
 | ---- | ------ |
 | 2026-10-23 | Initial planning doc from agent review (FCS, brauhaus, heli-audio, FastAPI API concept). |
-| 2026-10-23 | **Land:** `docs/planning/*`, `AGENTS.md` → [CopterFeeder `25a9ad6`](https://github.com/LoganSound/CopterFeeder/commit/25a9ad6) on `main`. |
+| 2026-10-23 | **Land:** `docs/planning/*`, `AGENTS.md` → [CopterFeeder `25a9ad6`](https://github.com/HelicoptersofDC/CopterFeeder/commit/25a9ad6) on `main`. |
 | 2026-10-23 | **Resume bookmark:** [cursor-agent `17db656`](https://github.com/brauhausdc/cursor-agent/commit/17db656) — `scripts/resume/agent_resume_20261023_d39d190b.sh`. |
 | 2026-10-23 | **Plan:** BirdNET-Analyzer custom rotor classifier, DC/NCR helicopter inventory, public audio datasets (§4.1–4.6). |
-| 2026-10-23 | **Land:** CHANGELOG + implementation log → [`206ce00`](https://github.com/LoganSound/CopterFeeder/commit/206ce00). |
-| 2026-10-23 | **Land:** BirdNET-Analyzer / NCR inventory (§4.1–4.6), phases M0–M4 → [`2022b26`](https://github.com/LoganSound/CopterFeeder/commit/2022b26). |
+| 2026-10-23 | **Land:** CHANGELOG + implementation log → [`206ce00`](https://github.com/HelicoptersofDC/CopterFeeder/commit/206ce00). |
+| 2026-10-23 | **Land:** BirdNET-Analyzer / NCR inventory (§4.1–4.6), phases M0–M4 → [`2022b26`](https://github.com/HelicoptersofDC/CopterFeeder/commit/2022b26). |
 
 _Add rows when implementation PRs land._
 
