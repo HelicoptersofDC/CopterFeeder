@@ -8,6 +8,8 @@
 ### Docs
 
 - Document bake registry env vars in README, `.env.example`, and AGENTS.md.
+- Add planning doc for adaptive `aircraft.json` polling and faster reports of low or
+  turning helicopters ([#59](https://github.com/HelicoptersofDC/CopterFeeder/issues/59)).
 
 ## 26.3.1 (2026-02-08)
 
