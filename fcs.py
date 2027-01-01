@@ -41,8 +41,8 @@ from icao_heli_types import icao_heli_types
 # import __version__
 
 ## YYYYMMDD_HHMM_REV
-CODE_DATE = "20260208"
-VERSION = "26.3.1"
+CODE_DATE = "20270101"
+VERSION = "26.4.0"
 
 
 FEEDER_ID: str | None = None

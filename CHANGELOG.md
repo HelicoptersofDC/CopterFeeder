@@ -1,16 +1,14 @@
-## Unreleased
+## 26.4.0 (2027-01-01)
+
+### Feat
+
+- verify Mongo connectivity at startup in MongoClient mode
 
 ### Fix
 
-- Skip likely fixed-wing reports above 15,000 ft, except tiltrotors, and skip
-  groundspeed above 220 kt except tiltrotors and compound types
-  ([#64](https://github.com/HelicoptersofDC/CopterFeeder/issues/64)).
-- `docker-compose-buildx.yml`: use `.env` vars for registry push target (`FCS_IMAGE_REGISTRY`,
-  `FCS_IMAGE_REPO`); add explicit `build.context`; fix invalid registry reference that broke `make bake`.
-
-### Docs
-
-- Document bake registry env vars in README, `.env.example`, and AGENTS.md.
+- skip likely fixed-wing reports above 220 kt groundspeed
+- skip likely fixed-wing above 15,000 ft
+- parameterize buildx bake registry via .env vars
 
 ## 26.3.1 (2026-02-08)
 
