@@ -76,6 +76,7 @@ Run **`make help`** for the full list.
 ## Config and environment
 
 - **`.env`** is the main config source (not committed; copy from `.env.example`). Contains API keys, feeder id, Mongo settings, optional `DEBUG`, `MONGO_CONN_LOG_*`, etc.
+- Optional **`MONGO_URI`** (`mongodb://` or `mongodb+srv://`) overrides the default Atlas SRV URI in MongoClient mode for local, development, or demo use. Leave it unset for production feeders.
 - The app also looks under **`config/`** for `.env` and `bills_operators.csv` (see `fcs.py` and README).
 - **Kubernetes:** Env and secrets are in `kube/dev/` and `kube/prod/` (e.g. configmaps); do not commit real secrets.
 

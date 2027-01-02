@@ -16,6 +16,7 @@ import sys
 from datetime import datetime, timezone
 from threading import Lock
 from time import ctime, gmtime, perf_counter, sleep, strftime, time
+from urllib.parse import quote, urlsplit, urlunsplit
 from zoneinfo import ZoneInfo
 
 # Third party imports
@@ -41,8 +42,8 @@ from icao_heli_types import icao_heli_types
 # import __version__
 
 ## YYYYMMDD_HHMM_REV
-CODE_DATE = "20260208"
-VERSION = "26.3.1"
+CODE_DATE = "20270102"
+VERSION = "26.5.0"
 
 
 FEEDER_ID: str | None = None
@@ -77,6 +78,19 @@ MONGO_CONN_LOG_ENABLED = DEFAULT_MONGO_CONN_LOG_ENABLED
 MONGO_CONN_LOG_INTERVAL_SECS = DEFAULT_MONGO_CONN_LOG_INTERVAL_SECS
 MONGO_CONN_TRACKING_ACTIVE = False
 _mongo_conn_log_next_ts = 0.0
+
+# Positions above this are almost always fixed-wing aircraft that the readsb
+# aircraft database lists with a helicopter type ("t").
+ALTITUDE_CEILING_FT = 15000
+# Groundspeed above this is likewise treated as likely fixed-wing. The feed
+# stores gs, not indicated airspeed, so this is not a type Vne check.
+GROUNDSPEED_CAP_KT = 220
+# Tiltrotors do cruise above the ceiling and faster than conventional
+# helicopters, so neither filter applies to them. JAS4 is the Joby tiltrotor.
+TILTROTOR_TYPES = {"V22", "B609", "V280", "JAS4"}
+# Compound types can exceed conventional helicopter speeds.
+COMPOUND_TYPES = {"X2", "X3", "S97", "SB1", "X49"}
+SPEED_FILTER_EXCEPTIONS = TILTROTOR_TYPES | COMPOUND_TYPES
 
 
 class MongoConnectionTracker:
@@ -159,6 +173,12 @@ BILLS_TIMEOUT = 3600  # Standard is 1 hour as of 20240811
 # See -M option in arg parse section
 #    "https://us-central1.gcp.data.mongodb-api.com/app/feeder-puqvq/endpoint/feedadsb"
 MONGO_URL = "https://us-central1.gcp.data.mongodb-api.com/app/feeder-puqvq/endpoint/feedadsb_2023"
+# Optional MongoDB driver URI for local, development, demo, or other non-Atlas use.
+# When unset, MongoClient mode builds the default Atlas SRV URI from MONGOUSER/MONGOPW.
+MONGO_URI: str | None = None
+MONGOUSER: str | None = None
+MONGOPW: str | None = None
+MONGO_DRIVER_URI_SCHEMES = ("mongodb", "mongodb+srv")
 
 # curl -v -H "api-key:BigLongRandomStringOfLettersAndNumbers" \
 #  -H "Content-Type: application/json" \-d '{"foo":"bar"}' \
@@ -252,6 +272,75 @@ CONF_FOLDERS = [
 # Readsb location: readsb
 
 
+def is_mongo_driver_uri(value: str | None) -> bool:
+    """Return True when value looks like a MongoDB driver URI."""
+    if not value:
+        return False
+    stripped = value.strip()
+    return stripped.startswith("mongodb://") or stripped.startswith("mongodb+srv://")
+
+
+def mongo_uri_scheme_ok(uri: str) -> bool:
+    """Return True when uri uses mongodb:// or mongodb+srv://."""
+    return urlsplit(uri).scheme in MONGO_DRIVER_URI_SCHEMES
+
+
+def mongo_uri_has_credentials(uri: str) -> bool:
+    """Return True when the URI already includes a username."""
+    return bool(urlsplit(uri).username)
+
+
+def mongo_uri_hostport(parts) -> str:
+    """Rebuild host[:port] from a urlsplit result, including IPv6 brackets."""
+    hostname = parts.hostname or ""
+    if ":" in hostname and not hostname.startswith("["):
+        hostname = f"[{hostname}]"
+    if parts.port:
+        return f"{hostname}:{parts.port}"
+    return hostname
+
+
+def inject_mongo_uri_credentials(uri: str, username: str, password: str) -> str:
+    """Insert URL-encoded username/password when the URI has no userinfo."""
+    parts = urlsplit(uri)
+    if parts.username:
+        return uri
+    userinfo = f"{quote(username, safe='')}:{quote(password, safe='')}"
+    netloc = f"{userinfo}@{mongo_uri_hostport(parts)}"
+    return urlunsplit((parts.scheme, netloc, parts.path, parts.query, parts.fragment))
+
+
+def redact_mongo_uri(uri: str) -> str:
+    """Return a Mongo URI with the password replaced by ***."""
+    parts = urlsplit(uri)
+    if parts.password is None and parts.username is None:
+        return uri
+    username = parts.username or ""
+    if parts.password is not None:
+        userinfo = f"{username}:***"
+    else:
+        userinfo = username
+    netloc = f"{userinfo}@{mongo_uri_hostport(parts)}"
+    return urlunsplit((parts.scheme, netloc, parts.path, parts.query, parts.fragment))
+
+
+def resolve_custom_mongo_uri(
+    mongo_uri: str | None,
+    mongo_url: str | None,
+) -> str | None:
+    """
+    Choose an optional custom MongoDB driver URI.
+
+    MONGO_URI wins. A driver-shaped MONGO_URL is a fallback. HTTPS MONGO_URL
+    values are ignored here so the API-key path stays unchanged.
+    """
+    if mongo_uri and mongo_uri.strip():
+        return mongo_uri.strip()
+    if is_mongo_driver_uri(mongo_url):
+        return mongo_url.strip()
+    return None
+
+
 def build_mongo_uri() -> str:
     """
     Build a MongoDB connection URI from configured globals.
@@ -259,7 +348,10 @@ def build_mongo_uri() -> str:
     Note:
         We intentionally do not set appName in the URI. Use MongoClient(appname=...)
         so the value is a single source of truth and easier to override for Atlas.
+        When MONGO_URI is set, that driver URI is used for readiness checks and inserts.
     """
+    if MONGO_URI:
+        return MONGO_URI
     return (
         "mongodb+srv://"
         + MONGOUSER
@@ -1082,6 +1174,16 @@ def fcs_update_helidb(interval):
         except BaseException:
             alt_baro = None
 
+        if (
+            alt_baro is not None
+            and alt_baro > ALTITUDE_CEILING_FT
+            and plane["t"] not in TILTROTOR_TYPES
+        ):
+            logger.debug(
+                "Skipping %s: %.0f ft is too high for a helicopter", icao_hex, alt_baro
+            )
+            continue
+
         try:
             alt_geom = max(0.0, float(plane["alt_geom"]))
             # FR altitude
@@ -1125,6 +1227,18 @@ def fcs_update_helidb(interval):
 
         except BaseException:
             groundspeed = None
+
+        if (
+            groundspeed is not None
+            and groundspeed > GROUNDSPEED_CAP_KT
+            and plane["t"] not in SPEED_FILTER_EXCEPTIONS
+        ):
+            logger.debug(
+                "Skipping %s: %.1f kt is too fast for a helicopter",
+                icao_hex,
+                groundspeed,
+            )
+            continue
 
         try:
             rssi = float(plane["rssi"])
@@ -1820,6 +1934,12 @@ if __name__ == "__main__":
         default=MONGO_URL,
     )
     parser.add_argument(
+        "--mongouri",
+        help="Optional MongoDB driver URI (mongodb:// or mongodb+srv://)",
+        action="store",
+        default=None,
+    )
+    parser.add_argument(
         "-u", "--mongouser", help="MONGO DB User", action="store", default=None
     )
     parser.add_argument(
@@ -1998,14 +2118,43 @@ if __name__ == "__main__":
     #     mongo_insert = mongo_https_insert
     else:
 
+        custom_mongo_uri = None
+        if args.mongouri:
+            custom_mongo_uri = args.mongouri
+        elif config.get("MONGO_URI"):
+            custom_mongo_uri = config["MONGO_URI"]
+
+        mongo_url_candidate = None
+        if config.get("MONGO_URL"):
+            mongo_url_candidate = config["MONGO_URL"]
+        elif args.mongourl:
+            mongo_url_candidate = args.mongourl
+
+        custom_mongo_uri = resolve_custom_mongo_uri(
+            custom_mongo_uri, mongo_url_candidate
+        )
+
+        if custom_mongo_uri and not mongo_uri_scheme_ok(custom_mongo_uri):
+            invalid_scheme = urlsplit(custom_mongo_uri).scheme or "missing"
+            logger.error(
+                "Invalid Mongo URI scheme %s; expected mongodb:// or mongodb+srv:// - Exiting",
+                invalid_scheme,
+            )
+            sys.exit(1)
+
+        uri_has_creds = bool(
+            custom_mongo_uri and mongo_uri_has_credentials(custom_mongo_uri)
+        )
+
         if args.mongopw:
             MONGOPW = args.mongopw
         elif "MONGOPW" in config:
             MONGOPW = config["MONGOPW"]
         else:
             MONGOPW = None
-            logger.error("No Mongo PW Found - Exiting")
-            sys.exit()
+            if not uri_has_creds:
+                logger.error("No Mongo PW Found - Exiting")
+                sys.exit()
 
         if args.mongouser:
             MONGOUSER = args.mongouser
@@ -2013,8 +2162,24 @@ if __name__ == "__main__":
             MONGOUSER = config["MONGOUSER"]
         else:
             MONGOUSER = None
-            logger.error("No Mongo User Found - Exiting")
-            sys.exit()
+            if not uri_has_creds:
+                logger.error("No Mongo User Found - Exiting")
+                sys.exit()
+
+        if custom_mongo_uri:
+            if not uri_has_creds:
+                if not MONGOUSER or not MONGOPW:
+                    logger.error(
+                        "Mongo URI has no credentials and MONGOUSER/MONGOPW are missing - Exiting"
+                    )
+                    sys.exit(1)
+                custom_mongo_uri = inject_mongo_uri_credentials(
+                    custom_mongo_uri, MONGOUSER, MONGOPW
+                )
+            MONGO_URI = custom_mongo_uri
+            logger.info("Using custom Mongo URI %s", redact_mongo_uri(MONGO_URI))
+        else:
+            MONGO_URI = None
 
         logger.debug("Mongo User and Password found - using MongoClient")
         MONGO_CONN_TRACKING_ACTIVE = True

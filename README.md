@@ -9,6 +9,7 @@
     - [Option 2: Manual Setup with ADSB.im and Ubuntu](#option-2-manual-setup-with-adsbim-and-ubuntu)
   - [Configuration and Running](#configuration-and-running)
   - [Updating Copterfeeder](#updating-copterfeeder)
+- [Rotorcraft Filtering](#rotorcraft-filtering)
 - [Logging](#logging)
 - [Makefile](#makefile)
 - [Legacy Read Me](#legacy-read-me)
@@ -115,6 +116,8 @@ unset. The image **version** in `docker-compose-buildx.yml` is still updated by 
 
 📝 Fill in the API key and feeder name values provided by the dev team
 
+📝 Production feeders should leave `MONGO_URI` unset. For local, development, or demo MongoDB, set `MONGO_URI` as described in [Local MongoDB URI](#local-mongodb-uri).
+
 📝 For the port number, comment out the line which does not apply to your situation by putting a `#` in front of it
 
 💡 **Nano tips:** Save: `Ctrl+O`, `Enter` | Exit: `Ctrl+X`
@@ -153,6 +156,14 @@ make build
 docker compose up -d
 ```
 
+## Rotorcraft Filtering
+
+An aircraft is reported when its ICAO type (`t` in `aircraft.json`) is in `icao_heli_types.py`.
+
+That type comes from the readsb aircraft database, which occasionally maps a fixed-wing aircraft's hex to a helicopter type. To drop those, any position with a barometric altitude above **15,000 ft** is skipped. Positions below that, such as during takeoff and landing, are still reported. Tiltrotors (`V22`, `B609`, `V280`, `JAS4`) are exempt because they do fly that high.
+
+A second check skips positions faster than **220 kt** groundspeed. The feed stores groundspeed, not indicated airspeed, so this is a screening cap rather than a type `Vne` limit. Missing groundspeed is kept. Tiltrotors and compound types (`X2`, `X3`, `S97`, `SB1`, `X49`) are exempt from the speed cap.
+
 ## Logging
 
 The application uses Python’s standard `logging` module. Log output includes timestamp, module name, level, and message.
@@ -184,6 +195,20 @@ Operational tradeoffs:
 - In MongoClient mode, startup performs a bounded Mongo readiness check (up to ~75 seconds with backoff) and exits if Mongo stays unavailable so supervisors can restart.
 
 Atlas app-name attribution uses `CopterFeeder/<FEEDER_ID>` (fallback: `CopterFeeder/unknown`) so each feeder can be identified in MongoDB monitoring.
+
+### Local MongoDB URI
+
+Production feeders should leave **`MONGO_URI`** unset. MongoClient mode then builds the default Atlas SRV URI from `MONGOUSER` and `MONGOPW`.
+
+For local testing, debugging, development, or demo, set **`MONGO_URI`** to a `mongodb://` or `mongodb+srv://` URI. Startup readiness uses the same URI as inserts. TLS, replica-set options, and the authentication database belong in the URI query string when the server requires them, for example `tls=true` and `authSource=admin`.
+
+If the URI does not include a username and password, CopterFeeder injects URL-encoded `MONGOUSER` and `MONGOPW`. Those values remain required unless the URI already contains credentials. A `mongodb://` or `mongodb+srv://` value in `MONGO_URL` is used only when `MONGO_URI` is unset; HTTPS `MONGO_URL` values stay on the API-key path. CLI **`--mongouri`** overrides the environment value. Logs report that a custom URI is in use with the password redacted.
+
+```shell
+# Production: leave MONGO_URI unset
+# Local / demo example:
+# MONGO_URI="mongodb://mongo.example:27017/?tls=true&authSource=admin"
+```
 
 **OpenTelemetry:** The container uses OpenTelemetry zero-code auto-instrumentation (traces, metrics, logs for pymongo, requests, and Python logging). By default, telemetry is exported to OTLP. The `feeder_id` Resource attribute is automatically set from `FEEDER_ID`. Ask Project Admins for OTEL/Grafana OTLP configuration. Set in `.env` for Grafana Cloud:
 
@@ -410,7 +435,7 @@ Help is available with the -h or --help option:
 ./feed_copterspotter.py --help
 
 usage: feed_copterspotter.py [-h] [-V] [-v] [-D] [-d] [-o] [-l LOG] [-w] [-i INTERVAL] [-s SERVER] [-p PORT]
-                             [-u MONGOUSER] [-P MONGOPW] [-f FEEDERID] [-r]
+                             [-u MONGOUSER] [-P MONGOPW] [--mongouri MONGOURI] [-f FEEDERID] [-r]
 
 Helicopters of DC data loader
 
@@ -432,6 +457,7 @@ optional arguments:
                         MONGO DB User
   -P MONGOPW, --mongopw MONGOPW
                         Mongo DB Password
+  --mongouri MONGOURI   Optional MongoDB driver URI (mongodb:// or mongodb+srv://)
   -f FEEDERID, --feederid FEEDERID
                         Feeder ID
   -r, --readlocalfiles  Check for aircraft.json files under /run/...

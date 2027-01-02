@@ -1,7 +1,7 @@
 # FCS roadmap: review, brauhaus integration, heli-audio, and query API
 
-**Status:** Planning (2026-10-23) — return to implementation later.  
-**Repo:** HelicoptersofDC/CopterFeeder (`fcs.py`, v26.3.1, `CODE_DATE` 20260208).  
+**Status:** Planning (2026-10-23) — return to implementation later.
+**Repo:** HelicoptersofDC/CopterFeeder (`fcs.py`, v26.3.1, `CODE_DATE` 20260208).
 **Related brauhaus infra:** picm3 adsb.im feeder, stage2 VM (`192.168.64.147`), nobel vhost
 `adsb.brauhausdc.org` → `/data/aircraft.json`, Mongo Atlas `HelicoptersofDC-2023` (`ADSB`,
 `ADSB-mil`).

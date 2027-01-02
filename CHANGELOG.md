@@ -1,13 +1,25 @@
-## Unreleased
+## 26.5.0 (2027-01-02)
+
+### Feat
+
+- Combine the 15,000 ft / 220 kt filters with optional `MONGO_URI`
+  (`mongodb://` or `mongodb+srv://`) so MongoClient mode can target a local or
+  lab MongoDB for testing, debugging, development, and demo. Unset `MONGO_URI`
+  keeps the default Atlas SRV URI. A driver URI in `MONGO_URL` is accepted as a
+  fallback, `--mongouri` overrides the environment, and logs redact Mongo
+  passwords.
+
+## 26.4.0 (2027-01-01)
+
+### Feat
+
+- verify Mongo connectivity at startup in MongoClient mode
 
 ### Fix
 
-- `docker-compose-buildx.yml`: use `.env` vars for registry push target (`FCS_IMAGE_REGISTRY`,
-  `FCS_IMAGE_REPO`); add explicit `build.context`; fix invalid registry reference that broke `make bake`.
-
-### Docs
-
-- Document bake registry env vars in README, `.env.example`, and AGENTS.md.
+- skip likely fixed-wing reports above 220 kt groundspeed
+- skip likely fixed-wing above 15,000 ft
+- parameterize buildx bake registry via .env vars
 
 ## 26.3.1 (2026-02-08)
 
