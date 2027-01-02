@@ -380,7 +380,7 @@ _Add rows when implementation PRs land._
 ## 7. References
 
 - CopterFeeder: `README.md`, `AGENTS.md`, `kube/README.md`
-- Skill: `.cursor/skills/adsb-feeder-healthcheck/` (Mongo feeder last-seen)
+- Skill: `adsb-feeder-healthcheck`, in the CopterSpotter repo (Mongo feeder last-seen)
 - Brauhaus ansible/docs: copterfeeder vars, `adsb.brauhausdc.org`, stage2, picm3 `/opt/adsb`
 - BirdNET pirak07: local `/opt/docker/birdnet` config (separate from this repo)
 - [BirdNET-Analyzer](https://github.com/birdnet-team/BirdNET-Analyzer) — training docs linked in §4.2
