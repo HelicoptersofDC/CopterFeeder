@@ -70,7 +70,7 @@ Run **`make help`** for the full list.
 ## Code style and quality
 
 - **Formatter:** Black (Python 3.12). Run **`make black`** before committing.
-- **Pre-commit:** Hooks include trailing whitespace, end-of-file fixer, YAML/AST checks, Black, blacken-docs, and commitizen (commit-msg). Run **`make pre-commit`** to check everything.
+- **Pre-commit:** Hooks include trailing whitespace, end-of-file fixer, YAML/AST checks, Black, blacken-docs, TruffleHog secret scanning, and commitizen (commit-msg). Run **`make pre-commit`** to check everything.
 - **Docstrings:** Check-docstring-first is enabled; prefer adding docstrings for new public modules/functions where it helps.
 
 ## Config and environment
