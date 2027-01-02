@@ -2,8 +2,12 @@
 
 ### Feat
 
-- combine ceiling and speed filters with optional MongoDB URI
-- support optional local MongoDB URI
+- Combine the 15,000 ft / 220 kt filters with optional `MONGO_URI`
+  (`mongodb://` or `mongodb+srv://`) so MongoClient mode can target a local or
+  lab MongoDB for testing, debugging, development, and demo. Unset `MONGO_URI`
+  keeps the default Atlas SRV URI. A driver URI in `MONGO_URL` is accepted as a
+  fallback, `--mongouri` overrides the environment, and logs redact Mongo
+  passwords.
 
 ## 26.4.0 (2027-01-01)
 
