@@ -210,7 +210,7 @@ The project includes a Makefile for common tasks. Run `make` with no arguments t
 | `make setup-commitizen` | Install commitizen and set up pre-commit hooks (idempotent)               |
 | `make bake`             | Build and push multi-arch images (arm64, amd64); registry from `.env`    |
 | `make black`            | Run the Black code formatter on the project                               |
-| `make pre-commit`       | Run pre-commit hooks on all files                                         |
+| `make pre-commit`       | Run pre-commit hooks on all files, including TruffleHog secret scanning   |
 | `make bump`             | Bump version with commitizen (updates version files and CHANGELOG)        |
 | `make force-bump`       | Force a patch bump without requiring conventional commits                 |
 | `make help`             | List all Makefile targets and descriptions                                |

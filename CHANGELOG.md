@@ -1,5 +1,9 @@
 ## Unreleased
 
+### Security
+
+- Add TruffleHog `v3.101.0` to pre-commit so verified secrets are blocked before commit.
+
 ### Fix
 
 - `docker-compose-buildx.yml`: use `.env` vars for registry push target (`FCS_IMAGE_REGISTRY`,
