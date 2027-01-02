@@ -1,8 +1,4 @@
-## 26.4.0 (2027-01-01)
-
-### Feat
-
-- verify Mongo connectivity at startup in MongoClient mode
+## Unreleased
 
 ### Feat
 
@@ -10,6 +6,12 @@
   target a local or lab MongoDB for testing, debugging, development, and demo. Unset
   `MONGO_URI` keeps the default Atlas SRV URI. A driver URI in `MONGO_URL` is accepted as
   a fallback, `--mongouri` overrides the environment, and logs redact Mongo passwords.
+
+## 26.4.0 (2027-01-01)
+
+### Feat
+
+- verify Mongo connectivity at startup in MongoClient mode
 
 ### Fix
 
