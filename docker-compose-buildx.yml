@@ -4,12 +4,12 @@ services:
 
   fcs:
     # Push target from .env (FCS_IMAGE_REGISTRY, FCS_IMAGE_REPO); version literal for commitizen.
-    image: ${FCS_IMAGE_REGISTRY:-registry:5000}/${FCS_IMAGE_REPO:-fcs/fcs}:26.4.0
+    image: ${FCS_IMAGE_REGISTRY:-registry:5000}/${FCS_IMAGE_REPO:-fcs/fcs}:26.5.0
     build:
       context: .
       dockerfile: Dockerfile
       tags:
-        - ${FCS_IMAGE_REGISTRY:-registry:5000}/${FCS_IMAGE_REPO:-fcs/fcs}:26.4.0
+        - ${FCS_IMAGE_REGISTRY:-registry:5000}/${FCS_IMAGE_REPO:-fcs/fcs}:26.5.0
 
     x-bake:
       platforms:

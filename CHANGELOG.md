@@ -1,11 +1,9 @@
-## Unreleased
+## 26.5.0 (2027-01-02)
 
 ### Feat
 
-- Support optional `MONGO_URI` (`mongodb://` or `mongodb+srv://`) so MongoClient mode can
-  target a local or lab MongoDB for testing, debugging, development, and demo. Unset
-  `MONGO_URI` keeps the default Atlas SRV URI. A driver URI in `MONGO_URL` is accepted as
-  a fallback, `--mongouri` overrides the environment, and logs redact Mongo passwords.
+- combine ceiling and speed filters with optional MongoDB URI
+- support optional local MongoDB URI
 
 ## 26.4.0 (2027-01-01)
 

@@ -3,8 +3,8 @@ FROM python:3.12 AS builder
 
 # Add build metadata
 LABEL maintainer="CopterSpotter Team"
-LABEL version="26.4.0"
-LABEL code_date="20270101"
+LABEL version="26.5.0"
+LABEL code_date="20270102"
 LABEL description="Feed CopterSpotter Service"
 
 # Set build arguments
@@ -31,12 +31,12 @@ RUN pip wheel --no-deps --wheel-dir /build/wheels -r requirements.txt
 # Runtime stage
 FROM python:3.12-slim
 
-ARG VERSION=26.4.0
+ARG VERSION=26.5.0
 
 # Add runtime metadata
 LABEL maintainer="CopterSpotter Team"
 LABEL version="${VERSION}"
-LABEL code_date="20270101"
+LABEL code_date="20270102"
 LABEL description="Feed CopterSpotter Service"
 
 # Set working directory
