@@ -99,7 +99,7 @@ curl https://raw.githubusercontent.com/dirkhh/adsb-feeder-image/main/src/tools/a
 1. Clone the repository:
 
 ```shell
-git clone https://github.com/LoganSound/CopterFeeder.git
+git clone https://github.com/HelicoptersofDC/CopterFeeder.git
 cd CopterFeeder
 ```
 
@@ -115,6 +115,8 @@ unset. The image **version** in `docker-compose-buildx.yml` is still updated by 
 ```
 
 📝 Fill in the API key and feeder name values provided by the dev team
+
+📝 Production feeders should leave `MONGO_URI` unset. For local, development, or demo MongoDB, set `MONGO_URI` as described in [Local MongoDB URI](#local-mongodb-uri).
 
 📝 For the port number, comment out the line which does not apply to your situation by putting a `#` in front of it
 
@@ -194,6 +196,20 @@ Operational tradeoffs:
 
 Atlas app-name attribution uses `CopterFeeder/<FEEDER_ID>` (fallback: `CopterFeeder/unknown`) so each feeder can be identified in MongoDB monitoring.
 
+### Local MongoDB URI
+
+Production feeders should leave **`MONGO_URI`** unset. MongoClient mode then builds the default Atlas SRV URI from `MONGOUSER` and `MONGOPW`.
+
+For local testing, debugging, development, or demo, set **`MONGO_URI`** to a `mongodb://` or `mongodb+srv://` URI. Startup readiness uses the same URI as inserts. TLS, replica-set options, and the authentication database belong in the URI query string when the server requires them, for example `tls=true` and `authSource=admin`.
+
+If the URI does not include a username and password, CopterFeeder injects URL-encoded `MONGOUSER` and `MONGOPW`. Those values remain required unless the URI already contains credentials. A `mongodb://` or `mongodb+srv://` value in `MONGO_URL` is used only when `MONGO_URI` is unset; HTTPS `MONGO_URL` values stay on the API-key path. CLI **`--mongouri`** overrides the environment value. Logs report that a custom URI is in use with the password redacted.
+
+```shell
+# Production: leave MONGO_URI unset
+# Local / demo example:
+# MONGO_URI="mongodb://mongo.example:27017/?tls=true&authSource=admin"
+```
+
 **OpenTelemetry:** The container uses OpenTelemetry zero-code auto-instrumentation (traces, metrics, logs for pymongo, requests, and Python logging). By default, telemetry is exported to OTLP. The `feeder_id` Resource attribute is automatically set from `FEEDER_ID`. Ask Project Admins for OTEL/Grafana OTLP configuration. Set in `.env` for Grafana Cloud:
 
 - `GRAFANA_OTLP_ENDPOINT` – OTLP HTTP endpoint URL (e.g. `https://otlp-gateway-prod-us-central-0.grafana.net/otlp`)
@@ -258,7 +274,7 @@ Get the CopterFeeder script using git:
 
 ```Shell
 sudo apt-get install git
-git clone https://github.com/LoganSound/CopterFeeder.git
+git clone https://github.com/HelicoptersofDC/CopterFeeder.git
 ```
 
 move into the project folder:
@@ -419,7 +435,7 @@ Help is available with the -h or --help option:
 ./feed_copterspotter.py --help
 
 usage: feed_copterspotter.py [-h] [-V] [-v] [-D] [-d] [-o] [-l LOG] [-w] [-i INTERVAL] [-s SERVER] [-p PORT]
-                             [-u MONGOUSER] [-P MONGOPW] [-f FEEDERID] [-r]
+                             [-u MONGOUSER] [-P MONGOPW] [--mongouri MONGOURI] [-f FEEDERID] [-r]
 
 Helicopters of DC data loader
 
@@ -441,6 +457,7 @@ optional arguments:
                         MONGO DB User
   -P MONGOPW, --mongopw MONGOPW
                         Mongo DB Password
+  --mongouri MONGOURI   Optional MongoDB driver URI (mongodb:// or mongodb+srv://)
   -f FEEDERID, --feederid FEEDERID
                         Feeder ID
   -r, --readlocalfiles  Check for aircraft.json files under /run/...
@@ -461,7 +478,7 @@ sudo apt install docker.io docker-compose
 There may be other setup steps required - such as adding yourself to the docker group to give yourself priveledges to run docker without needed root access. Again, out of scope for this readme.md file. Depending on which version of docker you have installed, it may already include "compose" -- as such, you may not need to install docker-compose. If this is the case, just use "docker compose" instead of "docker-compose"
 
 ```Shell
-git clone https://github.com/LoganSound/CopterFeeder.git
+git clone https://github.com/HelicoptersofDC/CopterFeeder.git
 cd CopterFeeder
 ```
 

@@ -4,6 +4,13 @@
 
 - verify Mongo connectivity at startup in MongoClient mode
 
+### Feat
+
+- Support optional `MONGO_URI` (`mongodb://` or `mongodb+srv://`) so MongoClient mode can
+  target a local or lab MongoDB for testing, debugging, development, and demo. Unset
+  `MONGO_URI` keeps the default Atlas SRV URI. A driver URI in `MONGO_URL` is accepted as
+  a fallback, `--mongouri` overrides the environment, and logs redact Mongo passwords.
+
 ### Fix
 
 - skip likely fixed-wing reports above 220 kt groundspeed
